@@ -51,9 +51,7 @@ class IntentNavigationLauncher @Inject constructor(
     // ─────────────────────────────────────────────────────────────────────────
 
     private fun tryGoogleNavigationIntent(destination: Destination): Boolean {
-        val uri = Uri.parse(
-            "google.navigation:q=${destination.lat},${destination.lng}&mode=d"
-        )
+        val uri = "google.navigation:q=${destination.lat},${destination.lng}&mode=d".toUri()
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {
             setPackage(MAPS_PACKAGE)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
