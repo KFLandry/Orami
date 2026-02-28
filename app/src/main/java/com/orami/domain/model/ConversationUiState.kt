@@ -22,5 +22,7 @@ data class ConversationUiState(
     /** Dernière réponse bot affichée */
     val lastBotResponse: String = "",
     /** Message d'erreur à afficher / prononcer */
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    /** Dernier intent extrait par le NLP (debug / futur affichage UI) */
+    val lastIntent: NavigationIntent? = null
 )

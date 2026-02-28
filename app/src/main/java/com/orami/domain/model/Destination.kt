@@ -9,7 +9,7 @@ package com.orami.domain.model
 data class Destination(
     /** Identifiant unique Google Places */
     val placeId: String,
-    /** Nom affiché du lieu (ex: "Le Bistrot") */
+    /** Nom affiché du lieu (ex : "Le Bistrot") */
     val name: String,
     /** Adresse formatée */
     val address: String,
@@ -18,7 +18,7 @@ data class Destination(
     /** Longitude */
     val lng: Double,
     /** Note moyenne (ex: 4.5) — null si non disponible */
-    val rating: Float? = null,
+    val rating: Double? = null,
     /** Distance depuis la position de l'utilisateur en mètres — null si non calculée */
-    val distance: Double? = null
+    val distance: Double? = null,
 )

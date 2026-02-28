@@ -19,5 +19,7 @@ data class NavigationIntent(
     /** Qualificateur de tri/filtre */
     val qualifier: Qualifier? = null,
     /** Score de confiance de l'extraction [0.0, 1.0] */
-    val confidence: Float
+    val confidence: Float,
+    /** Index 0-based du resultat selectionné dans la liste des résultats */
+    val selectedIndex: Int? = null
 )

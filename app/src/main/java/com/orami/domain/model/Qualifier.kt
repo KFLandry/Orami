@@ -11,5 +11,9 @@ enum class Qualifier {
     /** Le moins cher */
     CHEAPEST,
     /** Le plus populaire */
-    MOST_POPULAR
+    MOST_POPULAR,
+    /** Ouvert en ce moment */
+    OPEN_NOW,
+    /** Sélection par position ordinale ("le premier", "le deuxième") */
+    ORDINAL
 }
