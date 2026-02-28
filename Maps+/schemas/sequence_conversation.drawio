@@ -1,0 +1,221 @@
+<mxfile host="app.diagrams.net" modified="2026-02-16T21:00:00.000Z" agent="Maps+ Architecture" version="24.0.0" type="device">
+  <diagram id="sequence-conversation" name="Séquence Conversationnelle">
+    <mxGraphModel dx="1422" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1800" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="title" value="Maps+ — Diagramme de Séquence Conversationnelle" style="text;html=1;fontSize=18;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="200" y="10" width="600" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Actors -->
+        <mxCell id="user-head" value="USER" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;size=40;" vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="100" height="1700" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="voice-head" value="ASSISTANT&#xa;VOCAL&#xa;(STT/TTS)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;size=50;" vertex="1" parent="1">
+          <mxGeometry x="290" y="60" width="110" height="1700" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nlp-head" value="EXTRACTEUR&#xa;NLP" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;fontStyle=1;size=40;" vertex="1" parent="1">
+          <mxGeometry x="510" y="60" width="110" height="1700" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="maps-head" value="GOOGLE&#xa;MAPS API" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;size=40;" vertex="1" parent="1">
+          <mxGeometry x="730" y="60" width="110" height="1700" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="format-head" value="REFORMU-&#xa;LATEUR" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=1;size=40;" vertex="1" parent="1">
+          <mxGeometry x="950" y="60" width="110" height="1700" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ TOUR 1 : Requête initiale ═══ -->
+        <mxCell id="sep1" value="TOUR 1 — Requête initiale" style="text;html=1;fontSize=12;fontStyle=5;align=left;fillColor=#E6E6E6;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="150" width="250" height="25" as="geometry"/>
+        </mxCell>
+
+        <!-- User -> Voice : parole -->
+        <mxCell id="s1" value="&quot;Emmène-moi au resto le plus proche&quot;" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0;entryY=0;exitX=1;exitY=0;fontSize=10;fontStyle=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="200" as="sourcePoint"/>
+            <mxPoint x="345" y="200" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Voice -> NLP : texte -->
+        <mxCell id="s2" value="STT → texte: &quot;emmène moi au resto le plus proche&quot;" style="html=1;verticalAlign=bottom;endArrow=block;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="345" y="250" as="sourcePoint"/>
+            <mxPoint x="565" y="250" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- NLP note -->
+        <mxCell id="nlp-note1" value="Extraction:&#xa;action: NAVIGATE&#xa;lieu: &quot;restaurant&quot;&#xa;qualif: NEARBY&#xa;confiance: 0.7 ⚠️" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="510" y="270" width="150" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- NLP -> Maps API -->
+        <mxCell id="s3" value="Nearby Search: type=restaurant, radius=5000" style="html=1;verticalAlign=bottom;endArrow=block;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="380" as="sourcePoint"/>
+            <mxPoint x="785" y="380" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Maps -> NLP : résultats -->
+        <mxCell id="s4" value="3 résultats:&#xa;1. Le Bistrot (0.3km) ★4.2&#xa;2. Chez Marie (0.5km) ★4.5&#xa;3. La Trattoria (0.8km) ★4.0" style="html=1;verticalAlign=bottom;endArrow=block;dashed=1;fontSize=10;align=left;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="785" y="440" as="sourcePoint"/>
+            <mxPoint x="565" y="440" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- NLP -> Formatter -->
+        <mxCell id="s5" value="résultats + contexte" style="html=1;verticalAlign=bottom;endArrow=block;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="490" as="sourcePoint"/>
+            <mxPoint x="1005" y="490" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Formatter -> Voice -->
+        <mxCell id="s6" value="&quot;J'ai trouvé 3 restos. Le plus proche c'est Le Bistrot à 300m. On y va ?&quot;" style="html=1;verticalAlign=bottom;endArrow=block;dashed=1;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1005" y="540" as="sourcePoint"/>
+            <mxPoint x="345" y="540" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Voice -> User : TTS -->
+        <mxCell id="s7" value="TTS: &quot;J'ai trouvé 3 restos...&quot;" style="html=1;verticalAlign=bottom;endArrow=block;dashed=1;fontSize=10;fontStyle=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="345" y="590" as="sourcePoint"/>
+            <mxPoint x="130" y="590" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ═══ TOUR 2 : Clarification ═══ -->
+        <mxCell id="sep2" value="TOUR 2 — Affinage (REFINE)" style="text;html=1;fontSize=12;fontStyle=5;align=left;fillColor=#E6D5E7;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="640" width="250" height="25" as="geometry"/>
+        </mxCell>
+
+        <!-- User -> Voice -->
+        <mxCell id="s8" value="&quot;Non, plutôt un italien&quot;" style="html=1;verticalAlign=bottom;endArrow=block;fontSize=10;fontStyle=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="690" as="sourcePoint"/>
+            <mxPoint x="345" y="690" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Voice -> NLP -->
+        <mxCell id="s9" value="STT → &quot;non plutôt un italien&quot;" style="html=1;verticalAlign=bottom;endArrow=block;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="345" y="730" as="sourcePoint"/>
+            <mxPoint x="565" y="730" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- NLP note 2 -->
+        <mxCell id="nlp-note2" value="Enrichissement contexte:&#xa;action: REFINE&#xa;lieu: &quot;restaurant italien&quot;&#xa;(fusionné avec tour 1)&#xa;qualif: NEARBY" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="510" y="750" width="170" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- NLP -> Maps -->
+        <mxCell id="s10" value="Text Search: &quot;restaurant italien&quot;" style="html=1;verticalAlign=bottom;endArrow=block;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="860" as="sourcePoint"/>
+            <mxPoint x="785" y="860" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Maps -> NLP -->
+        <mxCell id="s11" value="1. La Trattoria (0.8km) ★4.0" style="html=1;verticalAlign=bottom;endArrow=block;dashed=1;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="785" y="910" as="sourcePoint"/>
+            <mxPoint x="565" y="910" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- NLP -> Formatter -->
+        <mxCell id="s12" value="résultat filtré" style="html=1;verticalAlign=bottom;endArrow=block;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="950" as="sourcePoint"/>
+            <mxPoint x="1005" y="950" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Formatter -> Voice -->
+        <mxCell id="s13" value="&quot;La Trattoria, un italien à 800 mètres, noté 4 étoiles. On y va ?&quot;" style="html=1;verticalAlign=bottom;endArrow=block;dashed=1;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1005" y="1000" as="sourcePoint"/>
+            <mxPoint x="345" y="1000" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Voice -> User -->
+        <mxCell id="s14" value="TTS: &quot;La Trattoria, un italien à 800m...&quot;" style="html=1;verticalAlign=bottom;endArrow=block;dashed=1;fontSize=10;fontStyle=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="345" y="1050" as="sourcePoint"/>
+            <mxPoint x="130" y="1050" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ═══ TOUR 3 : Confirmation (PORTE DE SORTIE) ═══ -->
+        <mxCell id="sep3" value="TOUR 3 — Confirmation (PORTE DE SORTIE)" style="text;html=1;fontSize=12;fontStyle=5;align=left;fillColor=#D5E8D4;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1100" width="300" height="25" as="geometry"/>
+        </mxCell>
+
+        <!-- User -> Voice -->
+        <mxCell id="s15" value="&quot;Oui, on y va !&quot;" style="html=1;verticalAlign=bottom;endArrow=block;fontSize=10;fontStyle=3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="1160" as="sourcePoint"/>
+            <mxPoint x="345" y="1160" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Voice -> NLP -->
+        <mxCell id="s16" value="STT → &quot;oui on y va&quot;" style="html=1;verticalAlign=bottom;endArrow=block;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="345" y="1200" as="sourcePoint"/>
+            <mxPoint x="565" y="1200" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- NLP note 3 -->
+        <mxCell id="nlp-note3" value="Intent: CONFIRM ✅&#xa;destination: RESOLVED&#xa;→ La Trattoria&#xa;→ lat: 48.856, lng: 2.352" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;align=left;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="510" y="1220" width="170" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- NLP -> Maps : Launch Navigation -->
+        <mxCell id="s17" value="Intent.ACTION_VIEW&#xa;google.navigation:q=48.856,2.352" style="html=1;verticalAlign=bottom;endArrow=block;fontSize=10;fontStyle=1;strokeWidth=2;strokeColor=#b85450;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="1340" as="sourcePoint"/>
+            <mxPoint x="785" y="1340" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Maps note -->
+        <mxCell id="maps-note" value="🗺️ Google Maps&#xa;Navigation Active&#xa;vers La Trattoria" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="730" y="1370" width="160" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Voice -> User : confirmation -->
+        <mxCell id="s18" value="TTS: &quot;C'est parti, itinéraire lancé vers La Trattoria !&quot;" style="html=1;verticalAlign=bottom;endArrow=block;dashed=1;fontSize=10;fontStyle=3;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="345" y="1400" as="sourcePoint"/>
+            <mxPoint x="130" y="1400" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- FIN -->
+        <mxCell id="end" value="FIN DE SESSION" style="text;html=1;fontSize=14;fontStyle=1;align=center;fillColor=#82b366;fontColor=#FFFFFF;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="1470" width="200" height="30" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

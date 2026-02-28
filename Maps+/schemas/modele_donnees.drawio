@@ -1,0 +1,175 @@
+<mxfile host="app.diagrams.net" modified="2026-02-16T21:00:00.000Z" agent="Maps+ Architecture" version="24.0.0" type="device">
+  <diagram id="modele-donnees" name="Modèle de Données">
+    <mxGraphModel dx="1422" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="title" value="Maps+ — Modèle de Données (Diagramme de Classes UML)" style="text;html=1;fontSize=18;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="300" y="15" width="500" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ ConversationSession ═══ -->
+        <mxCell id="session" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ConversationSession&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;text-align:left;&quot;&gt;sessionId: UUID&lt;br&gt;state: ConversationState&lt;br&gt;turns: List&amp;lt;ConversationTurn&amp;gt;&lt;br&gt;currentIntent: NavigationIntent?&lt;br&gt;resolvedDestination: Destination?&lt;br&gt;startedAt: Instant&lt;br&gt;lastActivityAt: Instant&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="80" width="250" height="170" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ ConversationTurn ═══ -->
+        <mxCell id="turn" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ConversationTurn&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;text-align:left;&quot;&gt;role: Role (USER | SYSTEM)&lt;br&gt;rawText: String&lt;br&gt;timestamp: Instant&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="350" width="220" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ NavigationIntent ═══ -->
+        <mxCell id="intent" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;NavigationIntent&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;text-align:left;&quot;&gt;action: IntentAction&lt;br&gt;query: String?&lt;br&gt;placeType: String?&lt;br&gt;qualifier: Qualifier?&lt;br&gt;confidence: Float [0.0, 1.0]&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="450" y="80" width="230" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ Destination ═══ -->
+        <mxCell id="destination" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Destination&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;text-align:left;&quot;&gt;placeId: String&lt;br&gt;name: String&lt;br&gt;address: String&lt;br&gt;lat: Double&lt;br&gt;lng: Double&lt;br&gt;rating: Float?&lt;br&gt;distance: Double?&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="450" y="310" width="200" height="170" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ ConversationUiState ═══ -->
+        <mxCell id="uistate" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ConversationUiState&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;text-align:left;&quot;&gt;state: ConversationState&lt;br&gt;currentQuery: String?&lt;br&gt;results: List&amp;lt;PlaceResult&amp;gt;&lt;br&gt;spokenResponse: String?&lt;br&gt;errorMessage: String?&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="800" y="80" width="230" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ Enums ═══ -->
+        <!-- ConversationState -->
+        <mxCell id="enum-state" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;«enum»&lt;br&gt;ConversationState&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;text-align:left;font-size:10px;&quot;&gt;IDLE&lt;br&gt;LISTENING&lt;br&gt;EXTRACTING&lt;br&gt;SEARCHING&lt;br&gt;PROPOSING&lt;br&gt;CLARIFYING&lt;br&gt;REFINING&lt;br&gt;NAVIGATING&lt;br&gt;ERROR&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=10;fontFamily=Helvetica;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="800" y="310" width="140" height="190" as="geometry"/>
+        </mxCell>
+
+        <!-- IntentAction -->
+        <mxCell id="enum-action" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;«enum»&lt;br&gt;IntentAction&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;text-align:left;font-size:10px;&quot;&gt;SEARCH&lt;br&gt;NAVIGATE&lt;br&gt;CONFIRM&lt;br&gt;CANCEL&lt;br&gt;REFINE&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=10;fontFamily=Helvetica;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="310" width="120" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- Qualifier -->
+        <mxCell id="enum-qualifier" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;«enum»&lt;br&gt;Qualifier&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;text-align:left;font-size:10px;&quot;&gt;NEARBY&lt;br&gt;BEST_RATED&lt;br&gt;CHEAPEST&lt;br&gt;MOST_POPULAR&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=10;fontFamily=Helvetica;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="480" width="120" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- Role -->
+        <mxCell id="enum-role" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;«enum»&lt;br&gt;Role&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:4px;text-align:left;font-size:10px;&quot;&gt;USER&lt;br&gt;SYSTEM&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=10;fontFamily=Helvetica;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="520" width="100" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ Relations ═══ -->
+
+        <!-- Session 1──* Turn -->
+        <mxCell id="rel1" style="endArrow=diamondThin;endFill=1;strokeWidth=2;strokeColor=#333333;" edge="1" source="turn" target="session" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel1-card" value="1..*" style="edgeLabel;html=1;fontSize=10;fontStyle=0;align=left;" vertex="1" connectable="0" parent="rel1">
+          <mxGeometry x="0.5" relative="1" as="geometry">
+            <mxPoint x="-10" y="10" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Session 0..1──1 NavigationIntent -->
+        <mxCell id="rel2" style="endArrow=open;endFill=0;strokeWidth=2;strokeColor=#333333;dashed=1;" edge="1" source="session" target="intent" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel2-card" value="0..1" style="edgeLabel;html=1;fontSize=10;fontStyle=0;" vertex="1" connectable="0" parent="rel2">
+          <mxGeometry x="0.5" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel2-label" value="currentIntent" style="edgeLabel;html=1;fontSize=9;fontStyle=2;align=center;" vertex="1" connectable="0" parent="rel2">
+          <mxGeometry x="-0.3" y="1" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Session 0..1──1 Destination -->
+        <mxCell id="rel3" style="endArrow=open;endFill=0;strokeWidth=2;strokeColor=#333333;dashed=1;" edge="1" source="session" target="destination" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="210"/>
+              <mxPoint x="380" y="395"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel3-card" value="0..1" style="edgeLabel;html=1;fontSize=10;fontStyle=0;" vertex="1" connectable="0" parent="rel3">
+          <mxGeometry x="0.5" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel3-label" value="resolvedDestination" style="edgeLabel;html=1;fontSize=9;fontStyle=2;align=center;" vertex="1" connectable="0" parent="rel3">
+          <mxGeometry x="-0.1" y="1" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Session uses ConversationState enum -->
+        <mxCell id="rel4" style="endArrow=open;endFill=0;strokeWidth=1;strokeColor=#999999;dashed=1;" edge="1" source="session" target="enum-state" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="140"/>
+              <mxPoint x="700" y="400"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel4-label" value="«uses»" style="edgeLabel;html=1;fontSize=9;fontStyle=2;fontColor=#999999;" vertex="1" connectable="0" parent="rel4">
+          <mxGeometry x="-0.3" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Intent uses IntentAction enum -->
+        <mxCell id="rel5" style="endArrow=open;endFill=0;strokeWidth=1;strokeColor=#999999;dashed=1;" edge="1" source="intent" target="enum-action" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="130"/>
+              <mxPoint x="1060" y="130"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel5-label" value="«uses»" style="edgeLabel;html=1;fontSize=9;fontStyle=2;fontColor=#999999;" vertex="1" connectable="0" parent="rel5">
+          <mxGeometry x="0.3" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Intent uses Qualifier enum -->
+        <mxCell id="rel6" style="endArrow=open;endFill=0;strokeWidth=1;strokeColor=#999999;dashed=1;" edge="1" source="intent" target="enum-qualifier" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="690" y="180"/>
+              <mxPoint x="1060" y="180"/>
+              <mxPoint x="1060" y="480"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel6-label" value="«uses»" style="edgeLabel;html=1;fontSize=9;fontStyle=2;fontColor=#999999;" vertex="1" connectable="0" parent="rel6">
+          <mxGeometry x="0.7" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Turn uses Role enum -->
+        <mxCell id="rel7" style="endArrow=open;endFill=0;strokeWidth=1;strokeColor=#999999;dashed=1;" edge="1" source="turn" target="enum-role" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel7-label" value="«uses»" style="edgeLabel;html=1;fontSize=9;fontStyle=2;fontColor=#999999;" vertex="1" connectable="0" parent="rel7">
+          <mxGeometry x="-0.2" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- UiState uses ConversationState -->
+        <mxCell id="rel8" style="endArrow=open;endFill=0;strokeWidth=1;strokeColor=#999999;dashed=1;" edge="1" source="uistate" target="enum-state" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel8-label" value="«uses»" style="edgeLabel;html=1;fontSize=9;fontStyle=2;fontColor=#999999;" vertex="1" connectable="0" parent="rel8">
+          <mxGeometry x="-0.2" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

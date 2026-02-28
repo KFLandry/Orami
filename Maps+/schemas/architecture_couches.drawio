@@ -1,0 +1,166 @@
+<mxfile host="65bd71144e">
+    <diagram id="architecture-couches" name="Architecture en Couches">
+        <mxGraphModel dx="896" dy="974" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1400" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="Maps+ — Architecture en Couches (Clean Architecture + MVVM)" style="text;html=1;fontSize=18;fontStyle=1;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="200" y="15" width="600" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="layer-ui" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;opacity=30;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="60" width="1000" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="layer-ui-label" value="COUCHE PRÉSENTATION (Jetpack Compose)" style="text;html=1;fontSize=14;fontStyle=1;align=left;fontColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="65" width="400" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="main-screen" value="MainScreen&#xa;(Compose)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="80" y="100" width="130" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="voice-indicator" value="VoiceState&#xa;Indicator&#xa;(Animation)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="250" y="100" width="130" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="result-card" value="ResultCard&#xa;(nom, distance)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="420" y="100" width="130" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="stateflow-label" value="StateFlow&lt;ConversationUiState&gt;" style="text;html=1;fontSize=11;fontStyle=6;align=center;fontColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="350" y="195" width="250" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="arrow-ui-vm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=2;strokeColor=#6c8ebf;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="190" as="sourcePoint"/>
+                        <mxPoint x="500" y="230" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="layer-vm" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;opacity=30;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="230" width="1000" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="layer-vm-label" value="COUCHE VIEWMODEL (MVVM)" style="text;html=1;fontSize=14;fontStyle=1;align=left;fontColor=#82b366;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="235" width="350" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="conversation-vm" value="ConversationViewModel&#xa;&#xa;- conversationState: StateFlow&lt;UiState&gt;&#xa;- handleVoiceInput(text)&#xa;- confirmDestination()&#xa;- cancelConversation()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=0;align=left;spacingLeft=10;" parent="1" vertex="1">
+                    <mxGeometry x="250" y="255" width="280" height="85" as="geometry"/>
+                </mxCell>
+                <mxCell id="arrow-vm-domain" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=2;strokeColor=#82b366;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="340" as="sourcePoint"/>
+                        <mxPoint x="500" y="370" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="layer-domain" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;opacity=30;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="370" width="1000" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="layer-domain-label" value="COUCHE DOMAINE (Use Cases)" style="text;html=1;fontSize=14;fontStyle=1;align=left;fontColor=#d6b656;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="375" width="350" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-voice" value="ProcessVoice&#xa;InputUseCase" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="80" y="415" width="120" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-search" value="SearchPlace&#xa;UseCase" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="230" y="415" width="120" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-refine" value="RefineSearch&#xa;UseCase" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="380" y="415" width="120" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-format" value="FormatResponse&#xa;UseCase" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="530" y="415" width="120" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="uc-nav" value="LaunchNavigation&#xa;UseCase" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="680" y="415" width="130" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="arrow-domain-data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=2;strokeColor=#d6b656;dashed=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="500" as="sourcePoint"/>
+                        <mxPoint x="500" y="530" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="layer-data" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;opacity=30;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="530" width="1000" height="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="layer-data-label" value="COUCHE DATA / INFRASTRUCTURE" style="text;html=1;fontSize=14;fontStyle=1;align=left;fontColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="70" y="550" width="400" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="interfaces-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=1;dashed=1;" parent="1" vertex="1">
+                    <mxGeometry x="70" y="575" width="960" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="interfaces-label" value="INTERFACES (Contracts / Ports)" style="text;html=1;fontSize=12;fontStyle=5;align=left;fontColor=#999999;" parent="1" vertex="1">
+                    <mxGeometry x="80" y="580" width="250" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="iface-voice" value="«interface»&#xa;VoiceProcessor&#xa;&#xa;+ listen(): Flow&#xa;+ speak(text)&#xa;+ stop()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82b366;fontSize=9;fontStyle=0;align=left;spacingLeft=5;strokeWidth=2;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="605" width="140" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="iface-nlp" value="«interface»&#xa;NlpProcessor&#xa;&#xa;+ extractIntent(text, ctx)&#xa;+ isConfirmation(text)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#d6b656;fontSize=9;fontStyle=0;align=left;spacingLeft=5;strokeWidth=2;" parent="1" vertex="1">
+                    <mxGeometry x="260" y="605" width="170" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="iface-places" value="«interface»&#xa;PlacesRepository&#xa;&#xa;+ searchNearby(query, loc)&#xa;+ textSearch(query)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#b85450;fontSize=9;fontStyle=0;align=left;spacingLeft=5;strokeWidth=2;" parent="1" vertex="1">
+                    <mxGeometry x="460" y="605" width="170" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="iface-nav" value="«interface»&#xa;NavigationLauncher&#xa;&#xa;+ launch(destination)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6c8ebf;fontSize=9;fontStyle=0;align=left;spacingLeft=5;strokeWidth=2;" parent="1" vertex="1">
+                    <mxGeometry x="660" y="605" width="150" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="v1-label" value="V1 — MVP (Implémentations)" style="text;html=1;fontSize=12;fontStyle=5;align=left;fontColor=#82b366;" parent="1" vertex="1">
+                    <mxGeometry x="80" y="700" width="250" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-android-voice" value="AndroidVoice&#xa;Processor&#xa;(SpeechRecognizer&#xa;+ TextToSpeech)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="730" width="130" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-regex" value="RegexNlp&#xa;Processor&#xa;(Keywords + Regex)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="270" y="730" width="130" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-places" value="GooglePlaces&#xa;Repository&#xa;(Places SDK)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="470" y="730" width="130" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-intent" value="IntentNavigation&#xa;Launcher&#xa;(Intent + Web)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="660" y="730" width="130" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="v1-tag1" value="V1" style="text;html=1;fontSize=9;fontStyle=1;fontColor=#FFFFFF;fillColor=#82b366;rounded=1;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="190" y="730" width="25" height="16" as="geometry"/>
+                </mxCell>
+                <mxCell id="v1-tag2" value="V1" style="text;html=1;fontSize=9;fontStyle=1;fontColor=#FFFFFF;fillColor=#82b366;rounded=1;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="370" y="730" width="25" height="16" as="geometry"/>
+                </mxCell>
+                <mxCell id="v2-label" value="V2 — AI (Implémentations futures)" style="text;html=1;fontSize=12;fontStyle=5;align=left;fontColor=#9673a6;" parent="1" vertex="1">
+                    <mxGeometry x="80" y="820" width="280" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-gemini-voice" value="GeminiLive&#xa;VoiceProcessor&#xa;(Streaming&#xa;bidirectionnel)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;fontStyle=1;dashed=1;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="850" width="130" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-gemini-nlp" value="GeminiNlp&#xa;Processor&#xa;(Nano on-device&#xa;/ Cloud fallback)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;fontStyle=1;dashed=1;" parent="1" vertex="1">
+                    <mxGeometry x="270" y="850" width="130" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="v2-tag1" value="V2" style="text;html=1;fontSize=9;fontStyle=1;fontColor=#FFFFFF;fillColor=#9673a6;rounded=1;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="190" y="850" width="25" height="16" as="geometry"/>
+                </mxCell>
+                <mxCell id="v2-tag2" value="V2" style="text;html=1;fontSize=9;fontStyle=1;fontColor=#FFFFFF;fillColor=#9673a6;rounded=1;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="370" y="850" width="25" height="16" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-a1" style="endArrow=block;endFill=1;dashed=1;strokeColor=#82b366;" parent="1" source="impl-android-voice" target="iface-voice" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-a2" style="endArrow=block;endFill=1;dashed=1;strokeColor=#82b366;" parent="1" source="impl-regex" target="iface-nlp" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-a3" style="endArrow=block;endFill=1;dashed=1;strokeColor=#82b366;" parent="1" source="impl-places" target="iface-places" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-a4" style="endArrow=block;endFill=1;dashed=1;strokeColor=#82b366;" parent="1" source="impl-intent" target="iface-nav" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-b1" style="endArrow=block;endFill=1;dashed=1;strokeColor=#9673a6;" parent="1" source="impl-gemini-voice" target="iface-voice" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="impl-b2" style="endArrow=block;endFill=1;dashed=1;strokeColor=#9673a6;" parent="1" source="impl-gemini-nlp" target="iface-nlp" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="migration-note" value="Migration V1 → V2&#xa;= changement du binding DI uniquement&#xa;(1 ligne par module)&#xa;Zéro impact sur les Use Cases" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;fontStyle=2;" parent="1" vertex="1">
+                    <mxGeometry x="840" y="830" width="190" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="repo-maps" value="MapsRepository&#xa;+ searchNearby()&#xa;+ getDirections()&#xa;+ launchNavigation()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;fontStyle=0;align=left;spacingLeft=5;" parent="1" vertex="1">
+                    <mxGeometry x="510" y="940" width="160" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="repo-conv" value="ConversationRepository&#xa;+ saveContext()&#xa;+ getHistory()&#xa;+ clearSession()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;fontStyle=0;align=left;spacingLeft=5;" parent="1" vertex="1">
+                    <mxGeometry x="710" y="940" width="160" height="60" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
