@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:name=".OramiApplication"
@@ -15,6 +18,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Orami"
         tools:targetApi="35">
+
+        <!-- Clé Google Places API — remplacer par ta vraie clé dans local.properties -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${PLACES_API_KEY}" />
 
         <activity
             android:name=".MainActivity"
