@@ -1,0 +1,4 @@
+<resources>
+    <!-- Base application theme for Compose (no ActionBar needed). -->
+    <style name="Theme.Orami" parent="Theme.Material3.DayNight.NoActionBar" />
+</resources>
