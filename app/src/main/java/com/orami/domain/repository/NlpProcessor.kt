@@ -1,5 +1,6 @@
 package com.orami.domain.repository
 
+import com.orami.domain.model.Destination
 import com.orami.domain.model.NavigationIntent
 
 /**
@@ -14,15 +15,13 @@ import com.orami.domain.model.NavigationIntent
 interface NlpProcessor {
 
     /**
-     * Extrait un intent structuré à partir du texte brut de l'utilisateur.
-     *
-     * @param text Texte transcrit par le STT
-     * @param context Contexte optionnel de la conversation (intent précédent)
-     *                pour permettre l'affinage (REFINE) et la résolution contextuelle.
-     * @return NavigationIntent avec action, query, placeType, qualifier et confiance
+     * @param text          texte brut utilisateur
+     * @param previousIntent intent précédent (contexte du tour précédent)
+     * @param proposedResults résultats actuellement proposés à l'utilisateur
      */
     suspend fun extractIntent(
         text: String,
-        context: NavigationIntent? = null
+        previousIntent: NavigationIntent? = null,
+        proposedResults: List<Destination> = emptyList()
     ): NavigationIntent
 }

@@ -12,9 +12,11 @@ import com.orami.domain.model.Destination
 interface NavigationLauncher {
 
     /**
-     * Lance la navigation vers la destination donnée.
+     * Lance la navigation directement (sans écran de confirmation Maps).
      *
-     * @param destination Lieu résolu avec coordonnées GPS
+     * @param destination  Lieu résolu avec coordonnées GPS
+     * @param originLat    Latitude du point de départ (position GPS courante)
+     * @param originLng    Longitude du point de départ (position GPS courante)
      */
-    fun launch(destination: Destination)
+    fun launch(destination: Destination, originLat: Double, originLng: Double)
 }
