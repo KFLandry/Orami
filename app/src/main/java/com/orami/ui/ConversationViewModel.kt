@@ -4,11 +4,18 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.orami.data.voice.VoiceException
+import com.orami.domain.model.ConversationSession
 import com.orami.domain.model.ConversationState
+import com.orami.domain.model.ConversationTurn
 import com.orami.domain.model.ConversationUiState
 import com.orami.domain.model.Destination
 import com.orami.domain.model.IntentAction
 import com.orami.domain.model.NavigationIntent
+import com.orami.domain.model.Role
+import com.orami.domain.model.TravelMode
+import com.orami.domain.model.UserPreferences
+import com.orami.domain.model.toUiState
+import com.orami.domain.repository.DirectionsRepository
 import com.orami.domain.repository.LocationProvider
 import com.orami.domain.repository.NavigationLauncher
 import com.orami.domain.repository.NlpProcessor
@@ -32,18 +39,72 @@ class ConversationViewModel @Inject constructor(
     private val voiceProcessor: VoiceProcessor,
     private val nlpProcessor: NlpProcessor,
     private val placesRepository: PlacesRepository,
+    private val directionsRepository: DirectionsRepository,
     private val locationProvider: LocationProvider,
     private val navigationLauncher: NavigationLauncher,
-    private val formatResponse: FormatResponseUseCase
+    private val formatResponse: FormatResponseUseCase,
+    private val userPreferences: UserPreferences
 ) : ViewModel() {
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Source de vérité : ConversationSession
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private var session = ConversationSession()
+
+    /** Champs volatiles (pas dans la session métier) */
+    private var partialText: String = ""
+    private var lastUserText: String = ""
+    private var lastBotResponse: String = ""
+    private var errorMessage: String? = null
 
     private val _uiState = MutableStateFlow(ConversationUiState())
     val uiState: StateFlow<ConversationUiState> = _uiState.asStateFlow()
 
     private var listenJob: Job? = null
 
+    /** Projette la session + champs volatiles → UI state */
+    private fun emitUiState() {
+        _uiState.value = session.toUiState(
+            partialText     = partialText,
+            lastUserText    = lastUserText,
+            lastBotResponse = lastBotResponse,
+            errorMessage    = errorMessage
+        )
+    }
+
+    /** Met à jour la session et projette automatiquement vers l'UI */
+    private fun updateSession(transform: ConversationSession.() -> ConversationSession) {
+        session = session.transform()
+        emitUiState()
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Reset automatique
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Vérifie si la session doit être réinitialisée avant une nouvelle interaction.
+     * Appelé au début de chaque écoute.
+     */
+    private fun ensureFreshSession() {
+        if (session.shouldReset()) {
+            Log.d(TAG, "Session reset (terminal=${session.isTerminal}, " +
+                    "expired=${session.isExpired()}, tooLong=${session.isTooLong})")
+            session = ConversationSession()
+            partialText = ""
+            lastUserText = ""
+            lastBotResponse = ""
+            errorMessage = null
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Écoute vocale
+    // ─────────────────────────────────────────────────────────────────────────
+
     fun onMicClick() {
-        val current = _uiState.value.state
+        val current = session.state
         Log.d(TAG, "onMicClick: state=$current")
         if (current == ConversationState.LISTENING) {
             stopListening()
@@ -55,15 +116,15 @@ class ConversationViewModel @Inject constructor(
     private fun startListening() {
         listenJob?.cancel()
         listenJob = viewModelScope.launch {
+            ensureFreshSession()
+
             var lastText = ""
 
             voiceProcessor.listen()
                 .onStart {
-                    _uiState.value = _uiState.value.copy(
-                        state        = ConversationState.LISTENING,
-                        partialText  = "",
-                        errorMessage = null
-                    )
+                    errorMessage = null
+                    partialText = ""
+                    updateSession { transitionTo(ConversationState.LISTENING) }
                 }
                 .catch { e ->
                     Log.e(TAG, "Erreur écoute", e)
@@ -75,26 +136,27 @@ class ConversationViewModel @Inject constructor(
                         else ->
                             formatResponse.genericError()
                     }
-                    _uiState.value = _uiState.value.copy(
-                        state        = ConversationState.ERROR,
-                        errorMessage = msg
-                    )
+                    errorMessage = msg
+                    updateSession { transitionTo(ConversationState.ERROR) }
                     voiceProcessor.speak(msg)
                 }
                 .collect { text ->
                     lastText = text
-                    _uiState.value = _uiState.value.copy(partialText = text)
+                    partialText = text
+                    emitUiState()
                 }
 
             if (lastText.isNotBlank()) {
                 Log.d(TAG, "Utilisateur : '$lastText'")
-                _uiState.value = _uiState.value.copy(
-                    state        = ConversationState.EXTRACTING,
-                    lastUserText = lastText
-                )
+                lastUserText = lastText
+                partialText = ""
+                updateSession {
+                    addTurn(ConversationTurn(role = Role.USER, rawText = lastText))
+                        .transitionTo(ConversationState.EXTRACTING)
+                }
                 processIntent(lastText)
-            } else if (_uiState.value.state != ConversationState.ERROR) {
-                _uiState.value = _uiState.value.copy(state = ConversationState.IDLE)
+            } else if (session.state != ConversationState.ERROR) {
+                updateSession { transitionTo(ConversationState.IDLE) }
             }
         }
     }
@@ -103,27 +165,30 @@ class ConversationViewModel @Inject constructor(
         listenJob?.cancel()
         listenJob = null
         voiceProcessor.stop()
-        _uiState.value = _uiState.value.copy(state = ConversationState.IDLE)
+        updateSession { transitionTo(ConversationState.IDLE) }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Pipeline principal : état UI → court-circuit OU NLP normal
+    // Pipeline principal
     // ─────────────────────────────────────────────────────────────────────────
 
     private suspend fun processIntent(text: String) {
+        // Le NLP reçoit le contexte vivant de la session
         val intent = nlpProcessor.extractIntent(
-            text = text,
-            previousIntent = _uiState.value.lastIntent,
-            proposedResults = _uiState.value.results
+            text            = text,
+            previousIntent  = session.currentIntent.takeIf { session.hasActiveContext },
+            proposedResults = session.results
         )
 
         Log.d(TAG, "Intent: action=${intent.action} query=${intent.query} " +
-                "selectedIndex=${intent.selectedIndex} confidence=${"%.2f".format(intent.confidence)}")
+                "travelMode=${intent.travelMode} selectedIndex=${intent.selectedIndex} " +
+                "confidence=${"%.2f".format(intent.confidence)}")
 
-        _uiState.value = _uiState.value.copy(lastIntent = intent)
+        updateSession { withIntent(intent) }
 
         when (intent.action) {
-            IntentAction.SEARCH, IntentAction.NAVIGATE -> searchPlaces(intent)
+            IntentAction.SEARCH   -> handleSearch(intent)
+            IntentAction.NAVIGATE -> handleNavigate(intent)
             IntentAction.REFINE   -> handleRefine(intent)
             IntentAction.CONFIRM  -> handleConfirm(intent)
             IntentAction.CANCEL   -> handleCancel()
@@ -131,7 +196,79 @@ class ConversationViewModel @Inject constructor(
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Recherche Places (GPS réel)
+    // SEARCH : requête informationnelle (durée/distance, sans navigation)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private suspend fun handleSearch(intent: NavigationIntent) {
+        val query = intent.query ?: intent.placeType
+        if (query == null) {
+            speak(formatResponse.askForPlace(), ConversationState.CLARIFYING)
+            return
+        }
+
+        // Le mode de transport est toujours présent grâce aux défauts
+        // appliqués dans RegexNlpProcessor.applyDefaults().
+        // Fallback défensif vers userPreferences.defaultTravelMode.
+        val travelMode = intent.travelMode ?: userPreferences.defaultTravelMode
+
+        updateSession { transitionTo(ConversationState.SEARCHING) }
+
+        try {
+            val (lat, lng) = locationProvider.getCurrentLocation()
+
+            val results = if (intent.placeType != null) {
+                placesRepository.searchNearby(query = intent.placeType, lat = lat, lng = lng)
+            } else {
+                placesRepository.textSearch(query = query, lat = lat, lng = lng)
+            }
+
+            if (results.isEmpty()) {
+                speak(formatResponse.noResults(query), ConversationState.IDLE)
+                return
+            }
+
+            val destination = results.first()
+            updateSession { withResults(results).withDestination(destination) }
+
+            val allEstimates = directionsRepository.getAllRouteEstimates(
+                originLat = lat, originLng = lng,
+                destLat = destination.lat, destLng = destination.lng
+            )
+
+            val requestedEstimate = allEstimates.find { it.mode == travelMode }
+            val fastestEstimate = allEstimates.minByOrNull { it.durationSeconds }
+
+            if (requestedEstimate == null) {
+                speak(formatResponse.routeInfoUnavailable(travelMode, destination), ConversationState.PROPOSING)
+                return
+            }
+
+            val response = formatResponse.routeInfoResult(
+                destination = destination,
+                requested = requestedEstimate,
+                fastest = fastestEstimate?.takeIf { it.mode != requestedEstimate.mode }
+            )
+
+            speak(response, ConversationState.PROPOSING)
+
+        } catch (e: Exception) {
+            Log.e(TAG, "Erreur route info", e)
+            val msg = if (isNetworkError(e)) formatResponse.networkError()
+                      else formatResponse.genericError()
+            speak(msg, ConversationState.ERROR)
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // NAVIGATE : lancer une navigation (flow existant)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private suspend fun handleNavigate(intent: NavigationIntent) {
+        searchPlaces(intent)
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Recherche Places
     // ─────────────────────────────────────────────────────────────────────────
 
     private suspend fun searchPlaces(intent: NavigationIntent) {
@@ -141,7 +278,7 @@ class ConversationViewModel @Inject constructor(
             return
         }
 
-        _uiState.value = _uiState.value.copy(state = ConversationState.SEARCHING)
+        updateSession { transitionTo(ConversationState.SEARCHING) }
 
         try {
             val (lat, lng) = locationProvider.getCurrentLocation()
@@ -154,6 +291,7 @@ class ConversationViewModel @Inject constructor(
             }
 
             Log.d(TAG, "Places : ${results.size} résultats pour '$query'")
+            updateSession { withResults(results) }
             handlePlacesResults(results, query)
 
         } catch (e: Exception) {
@@ -169,17 +307,17 @@ class ConversationViewModel @Inject constructor(
             speak(formatResponse.noResults(query), ConversationState.IDLE)
             return
         }
-        _uiState.value = _uiState.value.copy(
-            state   = ConversationState.PROPOSING,
-            results = results
-        )
         val response = if (results.size == 1) formatResponse.singleResult(results.first())
                        else formatResponse.multipleResults(results)
         speak(response, ConversationState.PROPOSING)
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // CONFIRM : sélection d'un résultat → navigation
+    // ─────────────────────────────────────────────────────────────────────────
+
     private suspend fun handleConfirm(intent: NavigationIntent) {
-        val results = _uiState.value.results
+        val results = session.results
 
         if (results.isEmpty()) {
             speak(formatResponse.noDestinationSelected(), ConversationState.IDLE)
@@ -188,7 +326,6 @@ class ConversationViewModel @Inject constructor(
 
         val index = intent.selectedIndex
         if (index == null) {
-            // NLP n'a pas pu résoudre → demander de préciser
             speak(formatResponse.askToChoose(), ConversationState.PROPOSING)
             return
         }
@@ -198,55 +335,63 @@ class ConversationViewModel @Inject constructor(
             return
         }
 
-        launchNavigation(results[index], isOrdinal = (intent.selectedIndex != 0)
-        )
+        // Résoudre le mode : intent courant > intent session > défaut utilisateur
+        val travelMode = intent.travelMode
+            ?: session.currentIntent?.travelMode
+            ?: userPreferences.defaultTravelMode
+
+        launchNavigation(results[index], isOrdinal = (index != 0), travelMode = travelMode)
     }
 
-    private suspend fun launchNavigation(destination: Destination, isOrdinal: Boolean) {
+    private suspend fun launchNavigation(
+        destination: Destination,
+        isOrdinal: Boolean,
+        travelMode: TravelMode
+    ) {
         val response = if (isOrdinal) formatResponse.ordinalSelected(destination)
                        else formatResponse.navigationStarted(destination)
 
         speak(response, ConversationState.NAVIGATING)
 
         val (originLat, originLng) = locationProvider.getCurrentLocation()
-        navigationLauncher.launch(destination, originLat, originLng)
-        Log.d(TAG, "Navigation lancée → ${destination.name} depuis ($originLat,$originLng)")
+        navigationLauncher.launch(destination, originLat, originLng, travelMode)
+        Log.d(TAG, "Navigation lancée → ${destination.name} mode=${travelMode.apiValue} " +
+                "depuis ($originLat,$originLng)")
 
-        _uiState.value = _uiState.value.copy(
-            results    = emptyList(),
-            lastIntent = null
-        )
+        // État terminal → la session sera reset au prochain onMicClick
+        updateSession {
+            withDestination(destination).transitionTo(ConversationState.NAVIGATING)
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Affinage (REFINE)
+    // REFINE : affinage de la recherche
     // ─────────────────────────────────────────────────────────────────────────
 
     private suspend fun handleRefine(intent: NavigationIntent) {
         val query = intent.query ?: intent.placeType
-            ?: _uiState.value.lastIntent?.query
-            ?: _uiState.value.lastIntent?.placeType
+            ?: session.currentIntent?.query
+            ?: session.currentIntent?.placeType
 
         if (query == null) {
             speak(formatResponse.askForPlace(), ConversationState.CLARIFYING)
             return
         }
 
-        _uiState.value = _uiState.value.copy(state = ConversationState.REFINING)
+        updateSession { transitionTo(ConversationState.REFINING) }
         speak(formatResponse.refining(query), ConversationState.REFINING)
         searchPlaces(intent)
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Annulation
+    // CANCEL : annulation → reset immédiat
     // ─────────────────────────────────────────────────────────────────────────
 
     private suspend fun handleCancel() {
-        _uiState.value = _uiState.value.copy(
-            results    = emptyList(),
-            lastIntent = null
-        )
         speak(formatResponse.cancelled(), ConversationState.IDLE)
+        // Reset immédiat (IDLE = terminal, sera nettoyé au prochain onMicClick)
+        session = session.reset()
+        emitUiState()
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -254,10 +399,13 @@ class ConversationViewModel @Inject constructor(
     // ─────────────────────────────────────────────────────────────────────────
 
     private suspend fun speak(text: String, nextState: ConversationState) {
-        _uiState.value = _uiState.value.copy(lastBotResponse = text)
+        lastBotResponse = text
+        updateSession {
+            addTurn(ConversationTurn(role = Role.SYSTEM, rawText = text))
+                .transitionTo(nextState)
+        }
         voiceProcessor.speak(text)
         Log.d(TAG, "TTS : '$text'")
-        _uiState.value = _uiState.value.copy(state = nextState)
     }
 
     private fun isNetworkError(e: Exception): Boolean =
