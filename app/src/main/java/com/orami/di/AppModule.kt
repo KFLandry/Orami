@@ -1,8 +1,11 @@
 package com.orami.di
 
+import com.orami.domain.model.UserPreferences
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
 /**
  * Module DI principal de l'application.
@@ -12,6 +15,8 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-    // Les @Provides seront ajoutés au fur et à mesure des implémentations
-}
 
+    @Provides
+    @Singleton
+    fun provideUserPreferences(): UserPreferences = UserPreferences()
+}
