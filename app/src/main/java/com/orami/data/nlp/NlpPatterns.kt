@@ -2,6 +2,7 @@ package com.orami.data.nlp
 
 import com.orami.data.nlp.NlpPatterns.PROPER_NAME
 import com.orami.domain.model.Qualifier
+import com.orami.domain.model.TravelMode
 
 /**
  * Centralise l'ensemble des patterns Regex utilisés par [RegexNlpProcessor].
@@ -22,7 +23,10 @@ object NlpPatterns {
 
     /** Intention de rechercher un lieu sans lancer la navigation */
     val SEARCH = listOf(
-        Regex("\\b(trouve|cherche|montre|ou est|ou se trouve|recherche|affiche|localise|dis moi ou)\\b")
+        Regex("\\b(trouve|cherche|montre|ou est|ou se trouve|recherche|affiche|localise|dis moi ou)\\b"),
+        Regex("\\b(combien de temps|quelle duree|c est loin|ca prend combien|il faut combien|temps de trajet|duree du trajet|temps pour aller)\\b"),
+        Regex("\\b(quelle distance|a quelle distance|c est a combien)\\b"),
+        Regex("\\b(est ce que c est loin|c est long|ca met combien)\\b")
     )
 
     /** Intention de lancer une navigation vers un lieu */
@@ -157,6 +161,58 @@ object NlpPatterns {
         Regex("\\b(le quatrieme|quatrieme|numero 4|numero quatre|le 4eme|le 4)\\b")       to 3,
         Regex("\\b(le cinquieme|cinquieme|numero 5|numero cinq|le 5eme|le 5)\\b")         to 4,
         Regex("\\b(le dernier|dernier)\\b")                                                to -1 // -1 = dernier élément
+    )
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Mode de transport
+    // Valeur : [TravelMode] enum
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Map pattern normalisé → [TravelMode].
+     * Le premier pattern qui matche est retenu.
+     */
+    val TRAVEL_MODES: Map<Regex, TravelMode> = linkedMapOf(
+        Regex("\\b(a pied|en marchant|marche|pieds|pedestre)\\b")
+                to TravelMode.WALKING,
+        Regex("\\b(en voiture|en auto|en bagnole|en caisse|voiture|automobile|conduire)\\b")
+                to TravelMode.DRIVING,
+        Regex("\\b(en velo|a velo|en bicyclette|velo|cycliste|pedalant)\\b")
+                to TravelMode.BICYCLING,
+        Regex("\\b(en transport|transport en commun|en metro|en bus|en tram|en tramway|en rer|en train|transports|metro|bus|tram)\\b")
+                to TravelMode.TRANSIT
+    )
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Heure de départ
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Patterns pour détecter une heure de départ dans le texte normalisé.
+     * Le groupe 1 capture le texte brut de l'heure quand possible.
+     */
+    val DEPARTURE_TIME: List<Regex> = listOf(
+        Regex("\\ba (\\d{1,2}h\\d{0,2})\\b"),                    // "à 8h", "à 14h30"
+        Regex("\\ba (\\d{1,2} ?heures?(?: ?\\d{1,2})?)\\b"),     // "à 8 heures", "à 14 heures 30"
+        Regex("\\b(demain (?:matin|soir|a \\d{1,2}h\\d{0,2}))\\b"),  // "demain matin", "demain à 8h"
+        Regex("\\b(ce soir|cet apres midi|ce matin|maintenant)\\b"),  // périodes vagues
+        Regex("\\bvers (\\d{1,2}h\\d{0,2})\\b"),                 // "vers 9h"
+        Regex("\\bpour (\\d{1,2}h\\d{0,2})\\b")                  // "pour 8h30"
+    )
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Questions informationnelles
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Patterns détectant une question informative (durée, distance, temps)
+     * plutôt qu'une commande de navigation.
+     * Quand matchés ET l'action détectée est NAVIGATE → forcer SEARCH.
+     */
+    val INFO_QUESTION: List<Regex> = listOf(
+        Regex("\\b(combien de temps|quelle duree|ca prend combien|il faut combien|temps de trajet|duree du trajet|temps pour aller)\\b"),
+        Regex("\\b(quelle distance|a quelle distance|c est a combien|c est loin|est ce que c est loin)\\b"),
+        Regex("\\b(ca met combien|c est long)\\b")
     )
 }
 

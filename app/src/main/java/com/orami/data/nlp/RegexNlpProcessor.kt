@@ -4,6 +4,8 @@ import com.orami.domain.model.Destination
 import com.orami.domain.model.IntentAction
 import com.orami.domain.model.NavigationIntent
 import com.orami.domain.model.Qualifier
+import com.orami.domain.model.TravelMode
+import com.orami.domain.model.UserPreferences
 import com.orami.domain.repository.NlpProcessor
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -26,7 +28,9 @@ import javax.inject.Singleton
  * @see NormalizationUtils
  */
 @Singleton
-class RegexNlpProcessor @Inject constructor() : NlpProcessor {
+class RegexNlpProcessor @Inject constructor(
+    private val userPreferences: UserPreferences
+) : NlpProcessor {
 
     /**
      * Extrait un [NavigationIntent] structuré depuis le texte brut STT.
@@ -51,7 +55,8 @@ class RegexNlpProcessor @Inject constructor() : NlpProcessor {
             resolveFromProposedResults(normalized, proposedResults)?.let { return it }
         }
 
-        return extractFromScratch(text, normalized, previousIntent)
+        val rawIntent = extractFromScratch(text, normalized, previousIntent)
+        return applyDefaults(rawIntent)
     }
 
 
@@ -124,30 +129,74 @@ class RegexNlpProcessor @Inject constructor() : NlpProcessor {
         context: NavigationIntent?
     ): NavigationIntent {
 
-        val action                   = detectAction(normalized)
-        val (query, placeType)       = extractPlace(normalized, original)
-        val qualifier                = extractQualifier(normalized)
-        val ambiguous                = isAmbiguous(normalized)
+        var action                       = detectAction(normalized)
+        val (query, placeType)           = extractPlace(normalized, original)
+        val qualifier                    = extractQualifier(normalized)
+        val travelMode                   = extractTravelMode(normalized)
+        val departureTime                = extractDepartureTime(normalized)
+        val isInfoQuestion               = NlpPatterns.INFO_QUESTION.any { it.containsMatchIn(normalized) }
+        val ambiguous                    = isAmbiguous(normalized)
 
-        // En mode REFINE : hériter du placeType du contexte si non détecté
-        val resolvedQuery     = query     ?: context?.query?.takeIf { action == IntentAction.REFINE }
-        val resolvedPlaceType = placeType ?: context?.placeType?.takeIf { action == IntentAction.REFINE }
-        val resolvedQualifier = qualifier ?: context?.qualifier?.takeIf { action == IntentAction.REFINE }
+        // Question informationnelle → forcer SEARCH même si un verbe NAVIGATE est présent
+        // Ex: "combien de temps pour aller à Bastille en voiture" → SEARCH, pas NAVIGATE
+        if (isInfoQuestion &&  action == IntentAction.NAVIGATE) {
+            action = IntentAction.SEARCH
+        }
+
+        //  -- Detection de réponse de clarification
+        val isClarificationResponse = context != null
+                && query == null
+                && placeType == null
+                && (action == null || action == IntentAction.REFINE)
+                && (travelMode != null || qualifier != null || departureTime != null)
+
+        // En mode REFINE : hériter du contexte si non détecté
+        val resolvedAction    = action ?: context?.action?.takeIf { isClarificationResponse }
+        val resolvedQuery     = query     ?: context?.query?.takeIf {(action == null || action == IntentAction.REFINE) }
+        val resolvedPlaceType = placeType ?: context?.placeType?.takeIf { (action == null || action == IntentAction.REFINE)}
+        val resolvedQualifier = qualifier ?: context?.qualifier?.takeIf {(action == null || action == IntentAction.REFINE)}
+        val resolvedMode      = travelMode ?: context?.travelMode?.takeIf { (action == null || action == IntentAction.REFINE)}
+        val resolvedDeparture = departureTime ?: context?.departureTime?.takeIf { (action == null || action == IntentAction.REFINE) }
 
         val confidence = calculateConfidence(
-            actionMatched  = action != null,
-            placeExtracted = resolvedQuery != null || resolvedPlaceType != null,
-            qualifierFound = resolvedQualifier != null,
-            ambiguous      = ambiguous,
-            placeLength    = resolvedQuery?.length ?: 0
+            actionMatched   = resolvedAction != null,
+            placeExtracted  = resolvedQuery != null || resolvedPlaceType != null,
+            qualifierFound  = resolvedQualifier != null,
+            ambiguous       = ambiguous && !isClarificationResponse, //Pas de pénalité si clarification
+            placeLength     = resolvedQuery?.length ?: 0,
+            travelModeFound = resolvedMode != null,
+            isInfoQuestion  = isInfoQuestion
         )
 
         return NavigationIntent(
-            action     = action ?: IntentAction.SEARCH,
-            query      = resolvedQuery,
-            placeType  = resolvedPlaceType,
-            qualifier  = resolvedQualifier,
-            confidence = confidence
+            action        = action ?: IntentAction.SEARCH,
+            query         = resolvedQuery,
+            placeType     = resolvedPlaceType,
+            qualifier     = resolvedQualifier,
+            travelMode    = resolvedMode,
+            departureTime = resolvedDeparture,
+            confidence    = confidence
+        )
+    }
+
+    /**
+     * Applique les valeurs par défaut de [userPreferences] sur les champs
+     * qui n'ont pas été résolus par l'extraction NLP ni par l'héritage contextuel.
+     *
+     * Les défauts ne sont appliqués que pour les actions qui en ont besoin
+     * (SEARCH, NAVIGATE, REFINE). CANCEL et CONFIRM restent inchangés.
+     */
+    private fun applyDefaults(intent: NavigationIntent): NavigationIntent {
+        val needsDefaults = intent.action in setOf(
+            IntentAction.SEARCH,
+            IntentAction.NAVIGATE,
+            IntentAction.REFINE
+        )
+        if (!needsDefaults) return intent
+
+        return intent.copy(
+            travelMode    = intent.travelMode    ?: userPreferences.defaultTravelMode,
+            departureTime = intent.departureTime  ?: userPreferences.defaultDepartureTime
         )
     }
 
@@ -229,6 +278,38 @@ class RegexNlpProcessor @Inject constructor() : NlpProcessor {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
+    // Extraction du mode de transport
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Retourne le premier [TravelMode] détecté dans [normalized],
+     * selon l'ordre de priorité de [NlpPatterns.TRAVEL_MODES].
+     */
+    private fun extractTravelMode(normalized: String): TravelMode? {
+        for ((pattern, mode) in NlpPatterns.TRAVEL_MODES) {
+            if (pattern.containsMatchIn(normalized)) return mode
+        }
+        return null
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Extraction de l'heure de départ
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Retourne le texte brut de l'heure de départ détectée dans [normalized].
+     * Pas de parsing en Instant ici — le ViewModel s'en chargera (V2).
+     */
+    private fun extractDepartureTime(normalized: String): String? {
+        for (pattern in NlpPatterns.DEPARTURE_TIME) {
+            val match = pattern.find(normalized) ?: continue
+            return match.groupValues.getOrNull(1)?.takeIf { it.isNotBlank() }
+                ?: match.value
+        }
+        return null
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
     // Score de confiance
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -236,9 +317,11 @@ class RegexNlpProcessor @Inject constructor() : NlpProcessor {
      * Calcule un score de confiance entre 0.0 et 1.0.
      *
      * Contributions :
-     * +0.4  action détectée
-     * +0.3  lieu extrait
-     * +0.2  qualificateur présent
+     * +0.3  action détectée
+     * +0.25 lieu extrait
+     * +0.15 qualificateur présent
+     * +0.15 mode de transport détecté
+     * +0.15 question informationnelle claire
      * −0.3  ambiguïté (plusieurs actions détectées)
      * −0.1  lieu extrait mais très court (< 3 chars, probablement bruit)
      *
@@ -249,15 +332,18 @@ class RegexNlpProcessor @Inject constructor() : NlpProcessor {
         placeExtracted: Boolean,
         qualifierFound: Boolean,
         ambiguous: Boolean,
-        placeLength: Int
+        placeLength: Int,
+        travelModeFound: Boolean = false,
+        isInfoQuestion: Boolean = false
     ): Float {
         var score = 0.0f
-        if (actionMatched)                         score += 0.4f
-        if (placeExtracted)                        score += 0.3f
-        if (qualifierFound)                        score += 0.2f
+        if (actionMatched)                         score += 0.3f
+        if (placeExtracted)                        score += 0.25f
+        if (qualifierFound)                        score += 0.15f
+        if (travelModeFound)                       score += 0.15f
+        if (isInfoQuestion)                        score += 0.15f
         if (ambiguous)                             score -= 0.3f
         if (placeExtracted && placeLength < 3)     score -= 0.1f
         return score.coerceIn(0.0f, 1.0f)
     }
 }
-

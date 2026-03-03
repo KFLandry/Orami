@@ -18,6 +18,10 @@ data class NavigationIntent(
     val placeType: String? = null,
     /** Qualificateur de tri/filtre */
     val qualifier: Qualifier? = null,
+    /** Mode de transport demandé — null si non précisé par l'utilisateur */
+    val travelMode: TravelMode? = null,
+    /** Heure de départ brute extraite du texte (ex: "8h", "demain 9h") — null = maintenant */
+    val departureTime: String? = null,
     /** Score de confiance de l'extraction [0.0, 1.0] */
     val confidence: Float,
     /** Index 0-based du resultat selectionné dans la liste des résultats */

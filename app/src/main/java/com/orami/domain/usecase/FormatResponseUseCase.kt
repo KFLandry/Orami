@@ -1,6 +1,8 @@
 package com.orami.domain.usecase
 
 import com.orami.domain.model.Destination
+import com.orami.domain.model.RouteEstimate
+import com.orami.domain.model.TravelMode
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,15 +23,13 @@ class FormatResponseUseCase @Inject constructor() {
 
     /**
      * Formule la réponse quand un seul résultat est trouvé.
-     * "J'ai trouvé Le Bistrot, noté 4.5 sur 5, au 12 rue de la Paix. Voulez-vous y aller ?"
+     * "J'ai trouvé Le Bistrot, au 12 rue de la Paix. Voulez-vous y aller ?"
      */
     fun singleResult(destination: Destination): String {
-        val rating = destination.rating
-            ?.let { ", noté ${"%.1f".format(it)} sur 5" } ?: ""
         val distance = destination.distance
             ?.let { formatDistance(it) }
             ?.let { ", à $it" } ?: ""
-        return "J'ai trouvé ${destination.name}$rating$distance. " +
+        return "J'ai trouvé ${destination.name}$distance. " +
                "${destination.address}. Voulez-vous y aller ?"
     }
 
@@ -39,11 +39,8 @@ class FormatResponseUseCase @Inject constructor() {
      *  Dites le numéro ou précisez votre choix."
      */
     fun multipleResults(results: List<Destination>): String {
-        val top = results.take(5)
-            .mapIndexed { i, d ->
-                val rating = d.rating?.let { " (${it}★)" } ?: ""
-                "${i + 1} : ${d.name}$rating"
-            }
+        val top = results
+            .mapIndexed { index, dest -> "${index + 1} : ${dest.name}" }
             .joinToString(", ")
         return "J'ai trouvé ${results.size} résultats. " +
                "Les premiers sont : $top. " +
@@ -128,6 +125,57 @@ class FormatResponseUseCase @Inject constructor() {
 
     fun ordinalOutOfRange(max: Int): String =
         "Il n'y a que $max résultats. Dites un numéro entre 1 et $max."
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Info trajet (SEARCH informationnelle)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Demande le mode de transport quand il manque pour une question info.
+     */
+    fun askForTravelMode(): String =
+        "Par quel moyen de transport ? En voiture, à pied, en vélo ou en transport en commun ?"
+
+    /**
+     * Réponse quand l'estimation pour le mode demandé est indisponible.
+     */
+    fun routeInfoUnavailable(mode: TravelMode, destination: Destination): String =
+        "Désolé, je n'ai pas pu calculer l'itinéraire ${formatModeName(mode)} " +
+        "vers ${destination.name}. Essayez un autre mode de transport."
+
+    /**
+     * Réponse informationnelle complète : durée pour le mode demandé
+     * + suggestion du mode le plus rapide si différent.
+     *
+     * Exemples :
+     * - "Pour aller à Bastille à pied, comptez environ 35 min pour 2.8 km."
+     * - "Pour aller à Bastille à pied, comptez environ 35 min pour 2.8 km.
+     *    Pour info, en voiture ce serait 12 min."
+     */
+    fun routeInfoResult(
+        destination: Destination,
+        requested: RouteEstimate,
+        fastest: RouteEstimate?
+    ): String {
+        val base = "Pour aller à ${destination.name} ${formatModeName(requested.mode)}, " +
+                   "comptez environ ${requested.formattedDuration} pour ${requested.formattedDistance}."
+
+        val suggestion = if (fastest != null) {
+            " Pour info, ${formatModeName(fastest.mode)} ce serait ${fastest.formattedDuration}."
+        } else ""
+
+        return base + suggestion
+    }
+
+    /**
+     * Formule le nom du mode en français naturel.
+     */
+    private fun formatModeName(mode: TravelMode): String = when (mode) {
+        TravelMode.DRIVING   -> "en voiture"
+        TravelMode.WALKING   -> "à pied"
+        TravelMode.BICYCLING -> "en vélo"
+        TravelMode.TRANSIT   -> "en transport en commun"
+    }
 
     // ─────────────────────────────────────────────────────────────────────────
     // Helpers

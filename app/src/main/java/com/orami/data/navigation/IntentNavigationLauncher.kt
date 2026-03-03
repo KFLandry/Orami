@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.net.toUri
 import com.orami.domain.model.Destination
+import com.orami.domain.model.TravelMode
 import com.orami.domain.repository.NavigationLauncher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -32,14 +33,20 @@ class IntentNavigationLauncher @Inject constructor(
     @ApplicationContext private val context: Context
 ) : NavigationLauncher {
 
-    override fun launch(destination: Destination, originLat: Double, originLng: Double) {
+    override fun launch(
+        destination: Destination,
+        originLat: Double,
+        originLng: Double,
+        travelMode: TravelMode
+    ) {
         Log.d(TAG, "Launch navigation -> ${destination.name} " +
-                   "from ($originLat,$originLng) to (${destination.lat},${destination.lng})")
+                   "from ($originLat,$originLng) to (${destination.lat},${destination.lng}) " +
+                   "mode=${travelMode.apiValue}")
 
-//        if (!tryGoogleNavigationIntent(destination)) { Pour test sur ce pc car localisation disabled par admin
-            if (!tryMapsDirectionsUrl(destination, originLat, originLng)) {
+//        if (!tryGoogleNavigationIntent(destination, travelMode)) { Pour test sur ce pc car localisation disabled par admin
+            if (!tryMapsDirectionsUrl(destination, originLat, originLng, travelMode)) {
                 Log.w(TAG, "Google Maps indisponible, fallback web")
-                openWebFallback(destination, originLat, originLng)
+                openWebFallback(destination, originLat, originLng, travelMode)
             }
 //        }
     }
@@ -50,15 +57,18 @@ class IntentNavigationLauncher @Inject constructor(
     // L'origin est toujours la position GPS du device (pas configurable).
     // ─────────────────────────────────────────────────────────────────────────
 
-    private fun tryGoogleNavigationIntent(destination: Destination): Boolean {
-        val uri = "google.navigation:q=${destination.lat},${destination.lng}&mode=d".toUri()
+    private fun tryGoogleNavigationIntent(
+        destination: Destination,
+        travelMode: TravelMode
+    ): Boolean {
+        val uri = "google.navigation:q=${destination.lat},${destination.lng}&mode=${travelMode.navMode}".toUri()
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {
             setPackage(MAPS_PACKAGE)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return try {
             context.startActivity(intent)
-            Log.d(TAG, "google.navigation lance : ${destination.name}")
+            Log.d(TAG, "google.navigation lance : ${destination.name} mode=${travelMode.navMode}")
             true
         } catch (e: ActivityNotFoundException) {
             Log.w(TAG, "google.navigation echoue : ${e.message}")
@@ -74,9 +84,10 @@ class IntentNavigationLauncher @Inject constructor(
     private fun tryMapsDirectionsUrl(
         destination: Destination,
         originLat: Double,
-        originLng: Double
+        originLng: Double,
+        travelMode: TravelMode
     ): Boolean {
-        val uri = buildMapsDirectionsUri(destination, originLat, originLng)
+        val uri = buildMapsDirectionsUri(destination, originLat, originLng, travelMode)
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {
             setPackage(MAPS_PACKAGE)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -98,9 +109,10 @@ class IntentNavigationLauncher @Inject constructor(
     private fun openWebFallback(
         destination: Destination,
         originLat: Double,
-        originLng: Double
+        originLng: Double,
+        travelMode: TravelMode
     ) {
-        val uri = buildMapsDirectionsUri(destination, originLat, originLng)
+        val uri = buildMapsDirectionsUri(destination, originLat, originLng, travelMode)
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -119,10 +131,11 @@ class IntentNavigationLauncher @Inject constructor(
     private fun buildMapsDirectionsUri(
         destination: Destination,
         originLat: Double,
-        originLng: Double
+        originLng: Double,
+        travelMode: TravelMode
     ): Uri = ("https://www.google.com/maps/dir/?api=1" +
             "&origin=$originLat,$originLng" +
             "&destination=${destination.lat},${destination.lng}" +
-            "&travelmode=driving" +
+            "&travelmode=${travelMode.apiValue}" +
             "&dir_action=navigate").toUri()
 }
